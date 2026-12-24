@@ -28,12 +28,12 @@
 {\small \textsuperscript{1}Vaionex Corporation}\\
 {\small \textsuperscript{2}Cornell University}\\
 {\small Correspondence: \href{mailto:robin@vaionex.com}{robin@vaionex.com}}}
-\date{24 December 2026}
+\date{24 December 2026 \quad\textperiodcentered\quad Revised preprint 2}
 \begin{document}
 \maketitle
 \vspace{-1.1em}
 \begin{abstract}
-An upstream region can occur primarily on complete host messages while most messages of that host omit the region. We reconstructed 3,573 published coverage indicators for 1,191 upstream–host pairs in budding yeast and compared transcript boundaries across two sequencing studies. Of 567 pairs with both shared and apparently separate major isoforms, only 159 had a major isoform bearing the full upstream ORF and ending before the coding region. Early endpoints recurred in at least two long-read libraries for 106 of those 159 pairs and 24 of 281 comparison pairs. Across 600 non-overlapping pairs with sufficient coverage, estimates of the fraction of host messages carrying the site correlated at 0.907 by rank. Among 447 pairs with both denominators adequately covered, 61 met the 80\% sharing and 20\% inclusion criteria in at least one assay. Only 35 met them in both. The distinction between transcript sharing and regulatory opportunity recurs across assays, although individual classifications depend on ascertainment and depth.
+An upstream region can occur primarily on complete host messages while most messages of that host omit the region. We reconstructed 3,573 published coverage indicators for 1,191 upstream–host pairs in budding yeast and compared transcript boundaries across two sequencing studies. Of 567 pairs with both shared and apparently separate major isoforms, only 159 had a major isoform bearing the full upstream ORF and ending before the coding region. Early endpoints recurred in at least two long-read libraries for 106 of those 159 pairs and 24 of 281 comparison pairs. Across 600 non-overlapping pairs with sufficient coverage, estimates of the fraction of host messages carrying the site correlated at 0.907 by rank. Among 447 pairs with both denominators adequately covered, 61 met the 80\% sharing and 20\% inclusion criteria in at least one assay. Only 35 met them in both. Across 86 hosts, the conditional fraction reaching the farthest site among reads reaching the nearest correlated at 0.891 between assays.
 \end{abstract}
 {\raggedright\noindent\textbf{Keywords}\quad transcript boundaries, upstream open reading frames, TIF-seq, long-read sequencing, Saccharomyces cerevisiae\par}
 
@@ -197,6 +197,22 @@ The long-read comparison uses data from a preprint\cite{r38}. The earlier assay 
 We required each assay to have at least the stated number of complete host reads and at least that many upstream-covering reads. We then applied both thresholds to each assay independently. At a minimum of 20 reads, 15 of 29 pairs called by either assay were called by both. At 50 reads only two of seven were shared. Higher minimum depths change which transcripts qualify. A rare upstream-containing form can fail the upstream depth filter even when its host is abundant. The decreasing overlap cannot by itself diagnose assay error. These are exploratory classifications of overlapping host groups.
 
 \FloatBarrier
+\clearpage
+\mkhead{Which messages extend to a second upstream site?}
+Agreement on individual sites could arise mainly from differences between genes. To examine variation within genes, we took one contrast per host. Among the 340 hosts in the cross-assay comparison, 122 had multiple eligible upstream sites. For each host we selected the nearest and farthest starts from the coding start. We retained 86 hosts with at least ten reads spanning the host and nearest site in each assay.
+
+Under the interval coverage rule, a host-spanning read reaching the farthest site also reaches the nearest. If $b_1$ and $b_k$ are their respective shared counts in nearest-to-farthest order, $b_k/b_1$ estimates the fraction reaching the farthest site among reads reaching the nearest. The common host denominator cancels. This comparison concerns recovered intervals. It does not show that either site initiated translation.
+
+\medskip\noindent\includegraphics[width=\linewidth]{figures/revision.pdf}
+\legendtext{\textbf{Figure 7. Conditional coverage across assays.} a, One point per host. Orange marks absolute differences exceeding 0.25. The diagonal marks equality. b, The six largest observed discrepancies, selected after comparison. For YNR014W the counts were 1 of 28 and 10 of 11. Sampling depth and assay-specific recovery warrant review before interpreting any individual locus.}
+
+The rank correlation was 0.891 and the mean absolute difference was 0.107. Eleven hosts differed by more than 0.25. At minimum counts of five and twenty, correlations were 0.894 and 0.874 across 94 and 57 hosts. A predictor taking the median of ten hosts on other chromosomes nearest in log-transformed geometry had mean absolute error 0.415, similar to the unconditional median error of 0.413. We used standardized $\log(1+x)$ values of both start distances, their difference and coding length. These simple comparators leave more flexible geometry models untested.
+
+\mksub{Using all eligible sites}
+Following an earlier \href{https://doi.org/10.5281/zenodo.25255465}{analysis of transcript redistribution}, we compared distributions using squared Hellinger distance $1-\sum_i\sqrt{p_iq_i}$. Successive differences of the ordered host inclusion fractions, padded by 1 and 0, give the shares reaching zero through $k$ sites. Collapsing all positive counts into one category removes 54.0\% of the summed distance at the ten-read cutoff. This share ranged from 43.5\% to 58.0\% over the tested cutoffs. The finer partition contains more categories and can magnify sampling noise. The fraction describes disagreement in these samples, without assigning it to biological variation.
+
+
+\clearpage
 \mkhead{Consequences for evolutionary inference}
 
 A start codon in genomic sequence only creates an opportunity to regulate a particular host if both can occur in the same relevant molecular context. A footprint alone does not determine that probability. In a simple cost model let $B$ be the abundance of molecules with both features, and let $q$ denote relative output from such a molecule after allowing for start recognition and downstream re-entry. If host-only messages have unit output and both classes would otherwise behave alike, the fractional deficit relative to an unobstructed pool is
