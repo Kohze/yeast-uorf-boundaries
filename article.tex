@@ -1,0 +1,339 @@
+% XeLaTeX, two passes. Libraries and data used for the analyses are separate.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,headheight=14pt]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\usepackage{graphicx,booktabs,amsmath,amssymb,needspace,microtype,array,enumitem,placeins,xurl}
+\usepackage[super,comma,sort&compress]{natbib}
+\usepackage[unicode,hidelinks,pdfhighlight=/N]{hyperref}
+\hypersetup{pdfauthor={Robin Gounder and Samuel Schmidt},pdftitle={How often do yeast messenger RNAs carry an upstream reading frame?},pdfkeywords={transcript boundaries, upstream open reading frames, TIF-seq, long-read sequencing, Saccharomyces cerevisiae}}
+\urlstyle{same}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\clubpenalty=10000 \widowpenalty=10000
+\raggedbottom
+\linespread{1.105}
+\renewcommand{\bibfont}{\linespread{1.075}\small\raggedright}
+\setlength{\bibsep}{5.3pt}
+\newcommand{\mkhead}[1]{\Needspace{6\baselineskip}\section*{#1}\addcontentsline{toc}{section}{#1}}
+\newcommand{\mksub}[1]{\Needspace{5\baselineskip}\subsection*{#1}}
+\newcommand{\codeword}[1]{{\small\ttfamily #1}}
+\newcommand{\legendtext}[1]{\par\smallskip\begingroup\small\raggedright\noindent #1\par\endgroup}
+\renewcommand{\topfraction}{.92}
+\renewcommand{\bottomfraction}{.86}
+\renewcommand{\textfraction}{.07}
+\renewcommand{\floatpagefraction}{.7}
+\title{\vspace{-1.6em}How often do yeast messenger RNAs carry\\an upstream reading frame?}
+\author{Robin Gounder\textsuperscript{1}, Samuel Schmidt\textsuperscript{1,2}\\[3pt]
+{\small \textsuperscript{1}Vaionex Corporation}\\
+{\small \textsuperscript{2}Cornell University}\\
+{\small Correspondence: \href{mailto:robin@vaionex.com}{robin@vaionex.com}}}
+\date{24 December 2026}
+\begin{document}
+\maketitle
+\vspace{-1.1em}
+\begin{abstract}
+An upstream region can occur primarily on complete host messages while most messages of that host omit the region. We reconstructed 3,573 published coverage indicators for 1,191 upstream–host pairs in budding yeast and compared transcript boundaries across two sequencing studies. Of 567 pairs with both shared and apparently separate major isoforms, only 159 had a major isoform bearing the full upstream ORF and ending before the coding region. Early endpoints recurred in at least two long-read libraries for 106 of those 159 pairs and 24 of 281 comparison pairs. Across 600 non-overlapping pairs with sufficient coverage, estimates of the fraction of host messages carrying the site correlated at 0.907 by rank. Among 447 pairs with both denominators adequately covered, 61 met the 80\% sharing and 20\% inclusion criteria in at least one assay. Only 35 met them in both. The distinction between transcript sharing and regulatory opportunity recurs across assays, although individual classifications depend on ascertainment and depth.
+\end{abstract}
+{\raggedright\noindent\textbf{Keywords}\quad transcript boundaries, upstream open reading frames, TIF-seq, long-read sequencing, Saccharomyces cerevisiae\par}
+
+\mkhead{Introduction}
+
+Transcript ends determine whether a start lies on the same RNA as a host coding sequence.\cite{r1} Leader sequence and position influence output.\cite{r2,r3,r6} Promoter dispersion \cite{r4} and decay of cryptic transcripts \cite{r5} can alter the mix of RNAs available to count. Comparative studies further distinguish transcription initiation \cite{r8} from the regulation of newly translated regions.\cite{r7} Low polysome association,\cite{r9} alternative initiators,\cite{r10} temperature \cite{r11} and cellular transitions \cite{r12} complicate the interpretation of a single RNA measurement. An upstream AUG can affect RNA and protein output together.\cite{r13}
+
+Studies of alternative starts \cite{r14,r15,r16,r21} and transcript structure \cite{r17,r18,r20} motivate keeping both ends. Long-read junction errors \cite{r19} motivate the gap sensitivity analysis. Noncanonical initiation,\cite{r22,r23} evolutionary differences \cite{r24,r40} and alternative protein termini \cite{r25} challenge a fixed product assignment. Overlapping signals can also require read allocation.\cite{r26}
+
+Yeast decay studies \cite{r27,r28,r29} and condition-specific examples \cite{r30,r31,r32} show that selective survival can change the observed RNA mixture. Evidence from nested frames \cite{r33} and catalogues of translated products \cite{r34,r35} addresses which regions are translated. Accessory genes \cite{r36} and population structure \cite{r37} limit transfer across strains.
+
+\mkhead{Which RNA carries the site?}
+
+Yeast reporters already show that alternative leader boundaries can change protein output.\cite{r41} At NDC80, Chen et al. linked an extended isoform to reduced protein production,\cite{r42} while Chia et al. traced repression of the downstream promoter to transcription of the extended RNA.\cite{r43} Meiotic time courses \cite{r44} and genome-wide analysis of long undecoded transcript isoforms \cite{r45} extend this distinction. Those examples involve an RNA that can retain the host coding sequence. Here we separately count transcripts that end before it begins.
+
+\href{https://doi.org/10.1126/science.1168978}{Ingolia and colleagues} \cite{r39} mapped translation outside conventional coding annotations. \href{https://doi.org/10.1038/nature12121}{Pelechano, Wei and Steinmetz} then showed how observing both ends of a molecule changes the interpretation of upstream ORFs. They identified separate small transcripts and reported both shared and unshared forms. They validated examples at individual loci and linked RNA configuration to translation of the host. Their work established the underlying biological possibility. Subsequent research has also addressed transcript sharing when interpreting \href{https://doi.org/10.1186/s13059-024-03287-7}{noncanonical yeast translation}.
+
+Two questions remain even when one has observed a molecule carrying the upstream site without a complete host. Does that molecule terminate before the host starts, or does it retain the host start? And how often does it occur relative to molecules encoding both? The second question can be asked in two opposite directions. A host may almost never carry the upstream ORF while most copies of that upstream ORF still occur on a host transcript. Evidence of translation at that site would then be entirely compatible with little regulation of the host.
+
+\mkhead{A reconstruction of the earlier classification}
+
+In Supplementary Data S1 from Pelechano and colleagues, we counted 1,881,560 occupied endpoint pairs. There are 19,021,549 read observations. The published S2 table reduces these to 371,087 major transcript isoforms with 17,916,863 associated observations. We used those published clusters as given. A major isoform is a count-supported representative of a cluster of similar endpoint pairs. Its coordinates need not describe every individual read.
+
+We used one-based inclusive intervals, coincidence of strand and complete coverage of the named interval. Applied to S2 and the coordinates in S5, this rule recovers each of the three binary coverage indicators for each of the 1,191 pairs. We retained the published S5 coordinates throughout.
+
+The two best-known counts in the original article are exact counts of pairs. Multiple upstream sites on the same host contribute multiple times. There were 689 distinct hosts.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.21}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.5\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.2\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.3\linewidth-2\tabcolsep\relax}}
+\toprule
+{\bfseries Pattern in the major isoform catalog} & {\bfseries Upstream–host pairs} & {\bfseries Distinct hosts with at least one such pair} \\\midrule
+A shared isoform and a complete host lacking the full upstream ORF & 703 & 458 \\
+A shared isoform and a complete upstream ORF lacking the full host & 567 & 358 \\
+A shared isoform and an upstream ORF on an RNA ending before the host starts & 159 & 92 \\
+Upstream ORF observed without a shared isoform & 161 & 88 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\par\smallskip
+
+Rows overlap. The original paper describes the first two counts in gene terms. The source table supports referring to the underlying observations as pairs. This accounting distinction leaves the demonstrated existence of separate transcripts intact.
+
+\mkhead{The endpoint, the denominator and the dose}
+
+Let $B$ be the count of observations containing both complete intervals, $H$ the count containing the complete host alone and $U$ the count containing the complete upstream site alone. Here “alone” is relative to the other interval, with no restriction on additional genomic features. Within $U$, distinguish $E$, which end before the host starts, from $I$, which reach into or beyond the coding interval without containing the complete host. Then
+
+\[P(U_{\mathrm{site}}\mid H_{\mathrm{complete}})=\frac{B}{B+H},\qquad P(H_{\mathrm{complete}}\mid U_{\mathrm{site}})=\frac{B}{B+E+I}.\]
+
+The first is relevant to the fraction of complete host messages with a potential upstream start. The second is relevant to the origin of signal assigned to the upstream region. Their ratio, where defined, is simply the ratio of the two marginal counts. A third quantity, $E/(B+E+I)$, measures how often an upstream-containing molecule ends before the host starts. Using $U$ in place of $E$ adds exactly $I/(B+E+I)$. Neither measure by itself assigns ribosome footprints to a particular RNA.
+
+In the 567 pairs for which both kinds of RNA had been reported, 127 have overlapping or internal geometry. An RNA cannot both contain the entire upstream interval and end before the host in those cases. Of the 440 other pairs, 159 have an early example and 281 lack one. Thus the original indicator may arise from either a short RNA or an incomplete host-spanning transcript. Among the 567 pairs the median fraction sharing a complete host, conditional on covering the upstream site, was 86.5\% using read weights assigned to major isoforms. Pooling pairs gave 96.1\%. Pooling repeatedly counts reads that span nested sites, so this value cannot be interpreted as a transcriptome-wide frequency.
+
+Sampling depth changes the chance of observing two configurations even at fixed proportions. For two disjoint classes of sizes $a$ and $b$ among $N$ observations, the exact probability to see both in a sample of $k$ observations without replacement is
+
+\[1-\frac{\binom{N-a}{k}+\binom{N-b}{k}-\binom{N-a-b}{k}}{\binom Nk}.\]
+
+Among the 859 pairs with at least 20 upstream-covering observations assigned to major isoforms, 497 (57.9\%) showed shared and incomplete forms. Sampling 20 per pair gives an expected 346.4 (40.3\%). Restricting the incomplete forms to early ends reduces the corresponding counts to 135 (15.7\%) and 94.5 (11.0\%). This calculation standardizes the opportunity to observe both categories. It treats the available counts as a finite population, without claiming that the library is an unbiased census of cells.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{figures/fig1.pdf}
+\legendtext{\textbf{Figure 1.} Transcript geometry and detectability. Dots and vertical strokes mark the two ends of an RNA. The left edges of the shaded regions mark the annotated starts. The curves show exact expectations for the same 859 pairs at every depth. Incomplete includes both early and partial forms. Early is a subset of incomplete host coverage. The vertical scale gives the percentage of pairs in which both classes would be detected. Data sources in paper B / Pelechano, Wei and Steinmetz.\cite{r1}}
+\end{figure}
+
+\mkhead{A second measurement in another laboratory}
+
+Rossini et al. used direct RNA sequencing to refine yeast UTR annotations.\cite{r46} That study illustrates how boundary estimates can be checked with another technology. The validation reads analysed below come specifically from Bai et al. \cite{r38} via the Sequence Read Archive.\cite{r47} The earlier intervals and support counts come from Pelechano et al.,\cite{r1} Supplementary Data S1, S2 and S5.
+
+\href{https://doi.org/10.64898/2026.10.08.757737}{Bai and colleagues, in a long-read preprint} archived three reference-background mature RNA libraries in rich medium. We used the primary genome alignments in \href{https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1531117}{PRJNA1531117}. The earlier major isoforms combine rich glucose and galactose libraries. The later data use another strain, a different library preparation and a different instrument. The study is a test of recurrence across methods under related conditions. Neither identical abundances nor exact endpoints are implied.
+
+For each of the 440 pairs, we asked whether the new data contained at least one read covering the full upstream interval and ending before the host in at least two of the three libraries. We observed 106/159 (66.7\%) for pairs with an earlier major early form and 24/281 (8.5\%) for the partial-only comparison. These counts change to 103 and 22 in an analysis excluding skipped regions and large deletions, and to 106 and 20 with more restrictive alignment quality. Shifting both read endpoints by one base in either genomic direction produced counts of 105–106 and 24–25. The unadjusted association is not a consequence of overlapping ORFs because all 440 pairs have disjoint intervals.
+
+A longer gap offers space for an RNA to end and may mark an upstream gene or a separate promoter. The median gaps were 102 and 38 bases in the two groups. We therefore compared pairs within bins of gap length. Weighting each bin with $a$ and $b$ members from the two groups by $ab/(a+b)$ gave a difference of 49.5 percentage points. We grouped by the integer part of $\log_2$(1 + gap in bases) and then jointly by this quantity and the integer part of $\log_2$(B + U) in the earlier major catalogue. Only bins containing both groups contribute. In 34 such bins, 328 pairs from 213 hosts remained. Weighted recurrence was 63.0\% versus 14.2\%, a difference of 48.8 points (approximate 95\% interval 32.3–65.3). We recomputed the weighted estimate after dropping each of 270 eligible hosts, multiplying the population standard deviation of these estimates by $\sqrt{269}$ for a jackknife standard error. Chromosome deletions gave 46.6–51.2 points. Halving each log before taking its integer part retained 379 pairs and gave 50.5 points. Matching by host alone left 44 pairs from 12 hosts and gave 44.1 points (13.8–74.3). Each restriction changes the population represented. These checks cover measured contrasts, with residual differences in RNA production, gene architecture and sampling still possible.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{figures/fig2.pdf}
+\legendtext{\textbf{Figure 2.} Early endpoints recur across assays. Blue circles mark the 159 pairs with earlier evidence and orange squares the 281 without. Right, labels give numbers of pairs. Lines show \ensuremath{\pm}1.96 host jackknife standard errors. The rows use overlapping observations. Strict increases the mapping-quality threshold from 20 to 50 and lowers clipping and edit limits from 20 to 5 bases and from 10\% to 5\%. Panel b uses primary alignments throughout. Only groups with both earlier classifications contribute. Data sources in paper B / Pelechano, Wei and Steinmetz \cite{r1} and Bai et al..\cite{r38}}
+\end{figure}
+
+\mkhead{A previously rare configuration can be reproduced}
+
+Lack of a major isoform spanning both regions is often informative. It is a fallible basis for classifying a site as exclusively independent. Among 161 upstream ORFs with upstream-only major support, 29 require a joint genomic span above the original analysis limit of 5 kb. We found no complete host reads at those 29 in the new data either. A long host transcript is hard to recover intact by both methods. We retain this as a category of inadequate opportunity to test sharing.
+
+Of the remaining 132, 67 already had at least one joint read in the unclustered earlier data, and 65 had none. The newer study showed joint reads in at least two libraries for 17 of those 67 and 2 of those 65. When all 161 are considered, 34 had any joint read in the newer data, 19 met the two-library criterion and 13 had evidence in all three libraries. Only 66 had any complete host coverage. Missing host coverage does not count as evidence for termination before the gene.
+
+The 19 sites correspond to ten hosts. Several are nested on the same sequence and can be supported by exactly the same reads. The count of 19 sites and ten hosts remains unchanged in stricter, gap-filtered and one-base coordinate sensitivity analyses. Individual loci should be evaluated on their own evidence. Examples include the following.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.21}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.28\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.25\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.23\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.24\linewidth-2\tabcolsep\relax}}
+\toprule
+{\bfseries Host and upstream coordinate label} & {\bfseries Earlier major observations lacking full host} & {\bfseries Earlier individual reads sharing host} & {\bfseries New shared reads in the three libraries} \\\midrule
+AIM11 · YER093C-A-uORF & 25 & 0 & 8, 7, 4 \\
+YOX1 · YML027W-uORF & 10 & 5 & 4, 4, 6 \\
+YNR014W-uORF & 7 & 1 & 4, 3, 3 \\
+YGR153W-uORF & 4 & 7 & 5, 3, 2 \\
+GYP8 · YFL027C-uORF & 2 & 7 & 1, 3, 1 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\par\smallskip
+
+AIM11 illustrates why a single classification is inadequate. The newer reads support 19 shared observations, 54 covering the upstream region but ending before the host, and 22 covering the upstream region without satisfying either of those criteria. Of the 95 reads containing the upstream site, 20\% spanned the host. Among 90 host-spanning reads, 21\% carried the upstream site. This is a question about molecular continuity, with independent translation and processing still to be determined. At YOX1 the asymmetry runs the other way. Fourteen of 15 upstream-containing reads included the host, while only 14 of 106 complete host reads included that upstream site.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{figures/fig3.pdf}
+\legendtext{\textbf{Figure 3.} Sharing missed by a major-isoform catalogue. Counts in a are pairs within the 5 kb limit. Rows distinguish presence or absence of earlier shared reads before clustering. Green cells meet the recurrence criterion. In b, each shared count is divided first by all host-covering reads and then by all upstream-covering reads. The difference between denominators is particularly large at YOX1. Data sources in paper B / Pelechano, Wei and Steinmetz \cite{r1} and Bai et al..\cite{r38}}
+\end{figure}
+
+\textbf{Post hoc sensitivity analysis. Can repeated hosts or one library explain recurrence?}
+
+We restricted the analysis to hosts contributing a single eligible pair before rebuilding the gap and depth strata. The main contrast was 52.1 percentage points across 107 hosts in 21 shared strata. We then crossed five read rules (main, strict, gap-filtered and two one-base shifts) with minimum counts of one, two or three early reads per qualifying library. We required two qualifying libraries among all three or both members of each possible pair. With single-pair hosts the 20 contrasts at one read ranged from 40.6 to 52.1 points. At three reads they ranged from 20.2 to 35.6 points. The direction survives, while the magnitude depends on detection. Restricting hosts changes the population and leaves shared sources of measurement bias possible.
+
+\mkhead{The fraction of host messages carrying a site transfers across assays}
+
+For regulation of a host in cis, the natural denominator is the set of messages on which that host can be translated. The reverse question asks where the reads covering an upstream site originate. These two fractions share a numerator. They can still give very different answers.
+
+We returned to all 884 non-overlapping pairs, irrespective of the presence of a shared major isoform or an early end. For 600 pairs across 340 hosts, at least ten reads covered the complete coding interval in each assay. Using individual endpoint counts from Pelechano and colleagues \cite{r1} and pooled long reads from Bai and colleagues,\cite{r38} we calculated the fraction of these reads spanning the entire upstream interval. We retained zero fractions. Of the 600 pairs, 326 also entered the 440-pair recurrence analysis.
+
+The fractions agreed in rank (Spearman \ensuremath{\rho} = 0.907, host bootstrap interval 0.875–0.930). The mean absolute difference was 9.5 percentage points (8.1–11.0), or 9.4 points with equal weight per host. The long-read estimate averaged 2.8 points lower. Differences exceeded 25 points for 54 pairs at 39 hosts. Agreement varied across the range. Among 269 pairs with earlier fractions from 10\% through 90\%, \ensuremath{\rho} was 0.722 and mean absolute error rose to 16.2 points.
+
+For the 195 hosts with a single entry in the original catalogue and adequate coverage, \ensuremath{\rho} was 0.922. Requiring both single entries and an earlier fraction between 10\% and 90\% left 89 hosts with \ensuremath{\rho} = 0.776. Among pairs of sites on different chromosomes with identical start-to-start distance, 652 of 747 comparisons untied in both assays had the same ordering. Fourteen further comparisons had ties. These comparisons reuse sites.
+
+On each of the 16 chromosomes, the earlier fraction gave lower mean absolute error than either a median based on major-isoform presence indicators or a local median based on geometry. Chromosomes I and VI contributed only one pair each, so the 16 comparisons carry unequal information. The pooled comparator errors were 25.9 and 36.1 points, respectively. Even within the largest indicator class, where shared, host-only and upstream-only major forms occurred without an early end, the rank correlation was 0.903 across 191 pairs. The earlier fraction carries information beyond those particular summaries.
+
+To compare the two denominators we additionally required ten upstream-covering reads in each assay. Among 447 pairs, 43 across 34 hosts met both descriptive thresholds in the earlier data. At least 80\% of upstream-containing reads spanned the host and at most 20\% of host reads contained the site. The same two thresholds held for 35 pairs across 27 hosts in the long reads. Among all 43 selected pairs, the long-read medians were 100\% and 7.3\%, respectively. With stricter 90\% and 10\% cutoffs, 12 of 19 selected pairs met both criteria again. The thresholds were chosen after examining the data.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{figures/fig4.pdf}
+\legendtext{\textbf{Figure 4.} Host inclusion and the origin of upstream reads. a, Each point represents a pair. Orange marks absolute differences above 25 percentage points (pp). The dashed line marks equality. b, Predictions for each chromosome use the earlier fraction directly or summaries trained on other chromosomes. c, Orange marks the 43 earlier pairs meeting both thresholds. d, The same 43 pairs in the second assay. Shading marks the same region in c and d. Points can coincide. Data from Pelechano, Wei and Steinmetz \cite{r1} and Bai et al..\cite{r38}}
+\end{figure}
+
+\mkhead{How much disagreement survives read sampling?}
+
+High rank agreement can coexist with substantial discrepancies in inclusion. We kept the original requirement of ten complete host reads per assay and additionally required five per long-read library. This retained 492 pairs at 282 hosts. For each pair we averaged the three squared differences between TIF-seq and individual long-read fractions. We separately averaged the three squared differences among long-read libraries. The respective means were 0.02771 and 0.00710 on a zero-to-one fraction scale. Each measurement contributes to several differences.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{figures/fig5.pdf}
+\legendtext{\textbf{Figure 5.} Inclusion discrepancies in common pairs. a, Observed and adjusted mean squared differences multiplied by 1,000. T denotes the pooled endpoint counts from Pelechano et al.\cite{r1}. Numbers denote the three Bai et al. libraries\cite{r38} in ledger order. b, Adjusted excess with host bootstrap intervals. The four depth filters retain 554, 492, 400 and 297 pairs.}
+\end{figure}
+
+For a fraction p estimated from n independent Bernoulli observations, p(1 \ensuremath{-} p)/(n \ensuremath{-} 1) estimates its sampling variance without bias. Under independent sampling across libraries, subtracting both variance estimates from a squared difference leaves an unbiased estimate of the squared difference between underlying fractions conditional on depth. We retained negative estimates. In particular, a negative adjusted average within long reads cautions against interpreting the binomial benchmark literally.
+
+The adjusted across-minus-within contrast was 0.02387 (95\% host bootstrap interval 0.01542–0.03420). Giving each host equal weight yielded 0.02093 (0.01464–0.02836). We resampled hosts with replacement 10,000 times for each analysis and used percentile intervals, carrying all of a host’s pairs together. Requiring 2, 10 or 20 reads per library gave pair-weighted contrasts of 0.02360, 0.02492 and 0.02371. These filters change which hosts contribute.
+
+TIF-seq is pooled here, so the two sides lack symmetric replication. Strain, growth conditions, capture and shared processing within the long-read study can all contribute. The unadjusted comparison establishes a difference in observed agreement even if correlated reads undermine the correction. Cross-study comparisons of absolute inclusion need to allow for that discrepancy.
+
+\mkhead{What if the long reads select the pairs first?}
+
+The long-read comparison uses data from a preprint\cite{r38}. The earlier assay selected 43 pairs, but selecting from long reads first gives 53. Among 447 pairs at 291 hosts, 35 met both criteria in both studies, eight only in the earlier study, 18 only in the later study and 386 in neither. The recurrence fraction is therefore 35/43 (81.4\%) from the earlier study and 35/53 (66.0\%) in reverse. Neither assay serves as ground truth. The intersection divided by the union gives a symmetric measure of agreement on positive calls, 35/61 (57.4\%).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.61\textheight,keepaspectratio]{figures/fig6.pdf}
+\legendtext{\textbf{Figure 6.} Agreement depends on which pairs enter the comparison. a, Unique pairs meeting the rule in either assay. Values above bars count the union. TIF denotes the earlier endpoint data\cite{r1} and long denotes the long-read libraries\cite{r38}. b, Both assays divided by either assay for each lower and upper threshold. At the strictest thresholds just one pair enters the union at depth 50.}
+\end{figure}
+
+We required each assay to have at least the stated number of complete host reads and at least that many upstream-covering reads. We then applied both thresholds to each assay independently. At a minimum of 20 reads, 15 of 29 pairs called by either assay were called by both. At 50 reads only two of seven were shared. Higher minimum depths change which transcripts qualify. A rare upstream-containing form can fail the upstream depth filter even when its host is abundant. The decreasing overlap cannot by itself diagnose assay error. These are exploratory classifications of overlapping host groups.
+
+\FloatBarrier
+\mkhead{Consequences for evolutionary inference}
+
+A start codon in genomic sequence only creates an opportunity to regulate a particular host if both can occur in the same relevant molecular context. A footprint alone does not determine that probability. In a simple cost model let $B$ be the abundance of molecules with both features, and let $q$ denote relative output from such a molecule after allowing for start recognition and downstream re-entry. If host-only messages have unit output and both classes would otherwise behave alike, the fractional deficit relative to an unobstructed pool is
+
+\[\frac{(1-q)B}{H+B}.\]
+
+The quantity $E$ drops out of this expression, since its molecules lack the host. This statement concerns loss of complete host output. It does not exclude other functions or costs of the early RNA. A partial molecule could contribute to turnover, incomplete translation or a different protein product. A change that alters transcript initiation, processing or degradation violates the fixed-mixture assumption. This is why evolutionary analyses should compare positions carried by different measured fractions of host messages and should report which molecule definition is being used.
+
+The asymmetry places a conditional upper bound on a direct loss of output. Let f be the fraction of complete host molecules carrying the site. Allow those molecules to produce r times as much protein as other host messages in the absence of the upstream effect. At fixed abundance, abolishing their entire output would remove a fraction r f / (1 \ensuremath{-} f + r f) of baseline output. Any partial repression removes less. Reaching a loss of one half thus requires r at least (1 \ensuremath{-} f) / f. Among the 43 pairs selected using the earlier assay, 38 had long-read fractions below 0.20. For those pairs even complete repression would require a baseline advantage greater than fourfold to halve total output. The median required ratio across the 43 pairs was 12.6. This is a calculation using observed fractions as proxies for abundance. Differential capture, changes in RNA survival or effects on other molecules can invalidate the bound. Reporter measurements show that the effect of an upstream site can itself depend on the transcript start.\cite{r3}
+
+\mkhead{Reproducibility and boundaries}
+
+The sensitivity analysis deletes one host at a time because nested sites can share the same supporting molecules. Cluster jackknife methods provide the statistical precedent.\cite{r48} We apply deletion to the overlap-weighted contrast, recalculating which strata still contain both groups at each deletion.
+
+The primary coverage rule uses the full inclusive interval even for an alternative start. It does not establish that a near-cognate site is recognized. Long-read records come from the three reference-background mature RNA samples \href{https://www.ncbi.nlm.nih.gov/sra/SRR40726912}{SRR40726912}, \href{https://www.ncbi.nlm.nih.gov/sra/SRR40726910}{SRR40726910} and \href{https://www.ncbi.nlm.nih.gov/sra/SRR40726899}{SRR40726899}. We read aligned endpoints from primary records using the \href{https://raw.githubusercontent.com/ncbi/ncbi-vdb/master/interfaces/align/align.vschema}{NCBI coordinate convention}. The main rule requires a mapping quality of at least 20, query and aligned span at least 40 bases, no hard clip, at most 20 soft-clipped bases and reported edit count at most 10\% of read length. A strict subset requires a mapping quality at least 50, at most five clipped bases and at most 5\% edits. Another analysis excludes skipped intervals and reference deletions of at least 20 bases. The main comparison uses the aligned span and can count an interval skipped by a gapped alignment.
+
+The outcome deliberately requires recurrence of a coverage pattern. It does not require the same exact ends across assays. Coverage thresholds, analysis groups and statistical contrasts were examined during exploration, with related results already visible when some choices were made. Intervals describe sensitivity to sampling units in the available data. Different strains, growth histories, enrichment for particular lengths, incomplete capture, library amplification, unequal abundance and potential alignment errors remain. Proportions of archived reads are descriptive library measurements. The assays do not provide absolute molecule counts or a direct test of the fitness consequences of a site.
+
+The inclusion comparison was exploratory. We pooled S1 counts over the two earlier media and summed counts over the three long-read libraries. Fractions use reads spanning the annotated intervals and do not establish translation, complete physical recovery or the precise leader of each molecule. Percentile intervals use 3,000 draws of 340 hosts with replacement, keeping their pairs together. They describe sampling of hosts conditional on the observed libraries. Separate long-read libraries gave rank correlations of 0.877 to 0.894 on their own covered subsets. Shared coordinates, selection of detectable loci, strain, growth conditions and assay-specific recovery limit interpretation.
+
+We used the earlier fraction directly without fitting. For each held-out chromosome, the indicator comparator used the median long-read fraction on other chromosomes sharing the four earlier presence flags for both intervals, an early end, the upstream interval alone and the host alone. Unseen combinations used the training median. The geometry comparator used the median of the 15 nearest training pairs by Euclidean distance on start separation, gap and coding length, each transformed by the natural logarithm of one plus the value and standardized using the training rows. We report pair-weighted mean absolute error. These are descriptive benchmarks on the same selected data. They do not exhaust models using sequence or promoter features.
+
+\mkhead{Computational resources}
+
+The calculations and figures use NumPy,\cite{r49} pandas,\cite{r50} SciPy \cite{r51} and Matplotlib.\cite{r52}
+
+\FloatBarrier
+\mkhead{AI assistance}
+OpenAI Codex was used extensively to develop research questions, write and run analysis code, reanalyse published data, develop and test statistical comparisons, check references, prepare figures, interpret results, draft and revise the manuscript, and prepare the LaTeX files.
+\clearpage
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+
+
+\bibitem{r1} Vicent Pelechano, Wu Wei, Lars M. Steinmetz (2013). \href{https://doi.org/10.1038/nature12121}{Extensive transcriptional heterogeneity revealed by isoform profiling}. \textit{Nature} · \nolinkurl{10.1038/nature12121}
+
+\bibitem{r2} Christina Akirtava, Gemma E May, C Joel McManus (2025). \href{https://doi.org/10.1093/nar/gkaf165}{Deciphering the landscape of cis-acting sequences in natural yeast transcript leaders}. \textit{Nucleic Acids Research} · \nolinkurl{10.1093/nar/gkaf165}
+
+\bibitem{r3} Gemma E May, Christina Akirtava, Matthew Agar-Johnson, Jelena Micic, John Woolford, Joel McManus (2023). \href{https://doi.org/10.7554/elife.69611}{Unraveling the influences of sequence and position on yeast uORF activity using massively parallel reporter systems and machine learning}. \textit{eLife} · \nolinkurl{10.7554/elife.69611}
+
+\bibitem{r4} Zhaolian Lu, Zhenguo Lin (2019). \href{https://doi.org/10.1101/gr.245456.118}{Pervasive and dynamic transcription initiation in Saccharomyces cerevisiae}. \textit{Genome Research} · \nolinkurl{10.1101/gr.245456.118}
+
+\bibitem{r5} Christophe Malabat, Frank Feuerbach, Laurence Ma, Cosmin Saveanu, Alain Jacquier (2015). \href{https://doi.org/10.7554/elife.06722}{Quality control of transcription start site selection by nonsense-mediated-mRNA decay}. \textit{eLife} · \nolinkurl{10.7554/elife.06722}
+
+\bibitem{r6} Joshua A. Arribere, Wendy V. Gilbert (2013). \href{https://doi.org/10.1101/gr.150342.112}{Roles for transcript leaders in translation and mRNA decay revealed by transcript leader sequencing}. \textit{Genome Research} · \nolinkurl{10.1101/gr.150342.112}
+
+\bibitem{r7} April Rich, Omer Acar, Anne-Ruxandra Carvunis (2024). \href{https://doi.org/10.1186/s13059-024-03287-7}{Massively integrated coexpression analysis reveals transcriptional regulation, evolution and cellular implications of the yeast noncanonical translatome}. \textit{Genome Biology} · \nolinkurl{10.1186/s13059-024-03287-7}
+
+\bibitem{r8} Zhaolian Lu, Zhenguo Lin (2020). \href{https://doi.org/10.1101/gr.264325.120}{The origin and evolution of a distinct mechanism of transcription initiation in yeasts}. \textit{Genome Research} · \nolinkurl{10.1101/gr.264325.120}
+
+\bibitem{r9} G Lynn Law, Kellie S Bickel, Vivian L MacKay, David R Morris (2006). \href{https://doi.org/10.1186/gb-2005-6-13-r111}{The undertranslated transcriptome reveals widespread translational silencing by alternative 5' transcript leaders}. \textit{Genome Biology} · \nolinkurl{10.1186/gb-2005-6-13-r111}
+
+\bibitem{r10} Pieter Spealman, Armaghan W. Naik, Gemma E. May, Scott Kuersten, Lindsay Freeberg, Robert F. Murphy, Joel McManus (2017). \href{https://doi.org/10.1101/gr.221507.117}{Conserved non-AUG uORFs revealed by a novel regression analysis of ribosome profiling data}. \textit{Genome Research} · \nolinkurl{10.1101/gr.221507.117}
+
+\bibitem{r11} Shardul D. Kulkarni, Fujun Zhou, Neelam Dabas Sen, Hongen Zhang, Alan G. Hinnebusch, Jon R. Lorsch (2019). \href{https://doi.org/10.1186/s12915-019-0718-5}{Temperature-dependent regulation of upstream open reading frame translation in S. cerevisiae}. \textit{BMC Biology} · \nolinkurl{10.1186/s12915-019-0718-5}
+
+\bibitem{r12} Minghao Chia, Cai Li, Sueli Marques, Vicente Pelechano, Nicholas M. Luscombe, Folkert J. van Werven (2021). \href{https://doi.org/10.1186/s13059-020-02245-3}{High-resolution analysis of cell-state transitions in yeast suggests widespread transcriptional tuning by alternative starts}. \textit{Genome Biology} · 10.1186/s13059-020-02245-3 · \href{https://doi.org/10.1186/s13059-021-02274-6}{Author correction} (Affiliation 2 clarified.)
+
+\bibitem{r13} Yue Yun, T.M. Ayodele Adesanya, Robi D. Mitra (2012). \href{https://doi.org/10.1101/gr.117366.110}{A systematic study of gene expression variation at single-nucleotide resolution reveals widespread regulatory roles for uAUGs}. \textit{Genome Research} · \nolinkurl{10.1101/gr.117366.110}
+
+\bibitem{r14} Xi Wang, Jingyi Hou, Claudia Quedenau, Wei Chen (2016). \href{https://doi.org/10.15252/msb.20166941}{Pervasive isoform-specific translational regulation via alternative transcription start sites in mammals}. \textit{Molecular Systems Biology} · \nolinkurl{10.15252/msb.20166941}
+
+\bibitem{r15} Yu Zhan, Zhenbin Hu, Zhaolian Lu, Zhenguo Lin (2025). \href{https://doi.org/10.1093/nargab/lqaf152}{The patterns of alternative TSS usage explain the highly heterogeneous landscape of 5\ensuremath{^{\prime}}UTR lengths in eukaryotes}. \textit{NAR Genomics and Bioinformatics} · \nolinkurl{10.1093/nargab/lqaf152}
+
+\bibitem{r16} Ramona Weber, Umesh Ghoshdastider, Daniel Spies, Clara Duré, Fabiola Valdivia-Francia, Merima Forny, Mark Ormiston, Peter F. Renz, David Taborsky, Merve Yigit, Martino Bernasconi, Homare Yamahachi, Ataman Sendoel (2022). \href{https://doi.org/10.1038/s41388-022-02578-2}{Monitoring the 5\ensuremath{^{\prime}}UTR landscape reveals isoform switches to drive translational efficiencies in cancer}. \textit{Oncogene} · \nolinkurl{10.1038/s41388-022-02578-2}
+
+\bibitem{r17} Fairlie Reese, Brian Williams, Gabriela Balderrama-Gutierrez, Dana Wyman, Muhammed Hasan Çelik, Elisabeth Rebboah, Narges Rezaie, Diane Trout, Milad Razavi-Mohseni, Yunzhe Jiang, Beatrice Borsari, Samuel Morabito, Heidi Yahan Liang, Cassandra J. McGill, Sorena Rahmanian, Jasmine Sakr, Shan Jiang, Weihua Zeng, Klebea Carvalho, Annika K. Weimer, Louise A. Dionne, Ariel McShane, Karan Bedi, Shaimae I. Elhajjajy, Sean Upchurch, Jennifer Jou, Ingrid Youngworth, Idan Gabdank, Paul Sud, Otto Jolanki, J. Seth Strattan, Meenakshi S. Kagda, Michael P. Snyder, Ben C. Hitz, Jill E. Moore, Zhiping Weng, David Bennett, Laura Reinholdt, Mats Ljungman, Michael A. Beer, Mark B. Gerstein, Lior Pachter, Roderic Guigó, Barbara J. Wold, Ali Mortazavi (2023). \href{https://doi.org/10.1101/2023.05.15.540865}{The ENCODE4 long-read RNA-seq collection reveals distinct classes of transcript structure diversity}. \textit{Preprint · bioRxiv} · \nolinkurl{10.1101/2023.05.15.540865}
+
+\bibitem{r18} Xin Li, Hanyun Que, Zhaoyu Liu, Guoqing Xu, Yipeng Wang, Zhaotong Cong, Liang Leng, Sha Wu, Chunyan Chen (2026). \href{https://doi.org/10.3390/ijms27010487}{Long-Read Sequencing Reveals Cell- and State-Specific Alternative Splicing in 293T and A549 Cell Transcriptomes}. \textit{International Journal of Molecular Sciences} · \nolinkurl{10.3390/ijms27010487}
+
+\bibitem{r19} Yuan Gao, Feng Wang, Robert Wang, Eric Kutschera, Yang Xu, Stephan Xie, Yuanyuan Wang, Kathryn E. Kadash-Edmondson, Lan Lin, Yi Xing (2023). \href{https://doi.org/10.1126/sciadv.abq5072}{ESPRESSO: Robust discovery and quantification of transcript isoforms from error-prone long-read RNA-seq data}. \textit{Science Advances} · \nolinkurl{10.1126/sciadv.abq5072}
+
+\bibitem{r20} Dafni A. Glinos, Garrett Garborcauskas, Paul Hoffman, Nava Ehsan, Lihua Jiang, Alper Gokden, Xiaoguang Dai, François Aguet, Kathleen L. Brown, Kiran Garimella, Tera Bowers, Maura Costello, Kristin Ardlie, Ruiqi Jian, Nathan R. Tucker, Patrick T. Ellinor, Eoghan D. Harrington, Hua Tang, Michael Snyder, Sissel Juul, Pejman Mohammadi, Daniel G. MacArthur, Tuuli Lappalainen, Beryl B. Cummings (2022). \href{https://doi.org/10.1038/s41586-022-05035-y}{Transcriptome variation in human tissues revealed by long-read sequencing}. \textit{Nature} · \nolinkurl{10.1038/s41586-022-05035-y}
+
+\bibitem{r21} Ariel Ogran, Tal Havkin-Solomon, Shirly Becker-Herman, Keren David, Idit Shachar, Rivka Dikstein (2022). \href{https://doi.org/10.7554/elife.77714}{Polysome-CAGE of TCL1-driven chronic lymphocytic leukemia revealed multiple N-terminally altered epigenetic regulators and a translation stress signature}. \textit{eLife} · \nolinkurl{10.7554/elife.77714}
+
+\bibitem{r22} Amy R. Eisenberg, Andrea L. Higdon, Ina Hollerer, Alexander P. Fields, Irwin Jungreis, Paige D. Diamond, Manolis Kellis, Marko Jovanovic, Gloria A. Brar (2020). \href{https://doi.org/10.1016/j.cels.2020.06.011}{Translation Initiation Site Profiling Reveals Widespread Synthesis of Non-AUG-Initiated Protein Isoforms in Yeast}. \textit{Cell Systems} · \nolinkurl{10.1016/j.cels.2020.06.011}
+
+\bibitem{r23} Edward W J Wallace, Corinne Maufrais, Jade Sales-Lee, Laura R Tuck, Luciana de Oliveira, Frank Feuerbach, Frédérique Moyrand, Prashanthi Natarajan, Hiten D Madhani, Guilhem Janbon (2020). \href{https://doi.org/10.1093/nar/gkaa060}{Quantitative global studies reveal differential translational control by start codon context across the fungal kingdom}. \textit{Nucleic Acids Research} · \nolinkurl{10.1093/nar/gkaa060}
+
+\bibitem{r24} Hong Zhang, Yirong Wang, Xinkai Wu, Xiaolu Tang, Changcheng Wu, Jian Lu (2021). \href{https://doi.org/10.1038/s41467-021-21394-y}{Determinants of genome-wide distribution and evolution of uORFs in eukaryotes}. \textit{Nature Communications} · 10.1038/s41467-021-21394-y · \href{https://doi.org/10.1038/s41467-021-22435-2}{Author correction} (Figure 6 colour key and cross-references.)
+
+\bibitem{r25} Jimmy Ly, Eric M Smith, Matteo Di Bernardo, Yi Fei Tao, Elizabeth M Black, Ekaterina Khalizeva, Iain M Cheeseman (2026). \href{https://doi.org/10.1038/s44319-026-00776-7}{5\ensuremath{^{\prime}} UTR length shapes alternative N-terminal protein isoforms across cancers and in rare disease}. \textit{EMBO Reports} · \nolinkurl{10.1038/s44319-026-00776-7}
+
+\bibitem{r26} Alexander P. Fields, Edwin H. Rodriguez, Marko Jovanovic, Noam Stern-Ginossar, Brian J. Haas, Philipp Mertins, Raktima Raychowdhury, Nir Hacohen, Steven A. Carr, Nicholas T. Ingolia, Aviv Regev, Jonathan S. Weissman (2015). \href{https://doi.org/10.1016/j.molcel.2015.11.013}{A Regression-Based Analysis of Ribosome-Profiling Data Reveals a Conserved Complexity to Mammalian Translation}. \textit{Molecular Cell} · \nolinkurl{10.1016/j.molcel.2015.11.013}
+
+\bibitem{r27} Alper Celik, Richard Baker, Feng He, Allan Jacobson (2017). \href{https://doi.org/10.1261/rna.060541.116}{High-resolution profiling of NMD targets in yeast reveals translational fidelity as a basis for substrate selection}. \textit{RNA} · \nolinkurl{10.1261/rna.060541.116}
+
+\bibitem{r28} Robin Ganesan, Kotchaphorn Mangkalaphiban, Richard Baker, Feng He, Allan Jacobson (2022). \href{https://doi.org/10.1261/rna.079416.122}{Ribosome-bound Upf1 forms distinct 80S complexes and conducts mRNA surveillance}. \textit{RNA} · \nolinkurl{10.1261/rna.079416.122}
+
+\bibitem{r29} David J. Young, Yuejun Wang, Nicholas R. Guydosh (2026). \href{https://doi.org/10.1038/s41467-026-78838-6}{Identification of translation events that drive nonsense-mediated mRNA decay reveals functional roles for alternative RNA isoforms}. \textit{Nature Communications} · \nolinkurl{10.1038/s41467-026-78838-6}
+
+\bibitem{r30} Megan Peccarelli, Taylor D. Scott, Bessie W. Kebaara (2019). \href{https://doi.org/10.1002/1873-3468.13545}{Nonsense-mediated mRNA decay of the ferric and cupric reductase mRNAs FRE1 and FRE2 in Saccharomyces cerevisiae}. \textit{FEBS Letters} · \nolinkurl{10.1002/1873-3468.13545}
+
+\bibitem{r31} Jacqueline Carroll, Jana Chao, Bessie W. Kebaara (2026). \href{https://doi.org/10.21203/rs.3.rs-11245789/v1}{Differential regulation of the Saccharomyces cerevisiae iron regulon by the nonsense- mediated mRNA decay pathway under iron scarcity}. \textit{Preprint · Research Square} · \nolinkurl{10.21203/rs.3.rs-11245789/v1}
+
+\bibitem{r32} Janet Taggart, Colin W. MacDiarmid, Spencer Haws, David J. Eide (2017). \href{https://doi.org/10.1111/mmi.13851}{Zap1-dependent transcription from an alternative upstream promoter controls translation of RTC4 mRNA in zinc-deficient Saccharomyces cerevisiae}. \textit{Molecular Microbiology} · \nolinkurl{10.1111/mmi.13851}
+
+\bibitem{r33} Haomiao Su, Samuel G. Katz, Sarah A. Slavoff (2024). \href{https://doi.org/10.1101/2024.10.22.619581}{Nested small open reading frames are translated from alternative transcripts}. \textit{Preprint · bioRxiv} · \nolinkurl{10.1101/2024.10.22.619581}
+
+\bibitem{r34} Sonia Chothani, Jorge Ruiz-Orera, Jack A S Tierney, Michal I Swirski, Hakon Tjeldnes, Leron W Kok, Jim Clauwaert, Eric W Deutsch, M Mar Alba, Julie L Aspden, Pavel V Baranov, Ariel Alejandro Bazzini, Elspeth A Bruford, Marie A Brunet, Tristan Cardon, Anne-Ruxandra Carvunis, Claudio Casola, Jyoti Sharma Choudhary, Kellie Dean, Pouya Faridi, Ivo Fierro-Monti, Isabelle Fournier, Adam Frankish, Mark Gerstein, Norbert Hubner, Yunzhe Jiang, Manolis Kellis, Thomas F Martinez, Gerben Menschaert, Pengyu Ni, Sandra Orchard, Xavier Roucou, Joel Rozowsky, Michel Salzet, Mauro Siragusa, Sarah Slavoff, Nicola Ternette, Juan Antonio Vizcaino, Aaron Wacholder, Wei Wu, Zhi Xie, Yucheng T Yang, Robert L Moritz, Eivind Valen, Jonathan Mudge, Sebastiaan van Heesch, John R Prensner, Owen J L Rackham (2026). \href{https://doi.org/10.1093/nar/gkag234}{An expanded reference catalog of translated open reading frames for biomedical research}. \textit{Nucleic Acids Research} · \nolinkurl{10.1093/nar/gkag234}
+
+\bibitem{r35} Matthew D.C. Neville, Robin Kohze, Chaitanya Erady, Narendra Meena, Matthew Hayden, David N. Cooper, Matthew Mort, Sudhakaran Prabakaran (2021). \href{https://doi.org/10.1101/gr.263202.120}{A platform for curated products from novel open reading frames prompts reinterpretation of disease variants}. \textit{Genome Research} · \nolinkurl{10.1101/gr.263202.120}
+
+\bibitem{r36} Élodie Caudal, Victor Loegler, Fabien Dutreux, Nikolaos Vakirlis, Élie Teyssonnière, Claudia Caradec, Anne Friedrich, Jing Hou, Joseph Schacherer (2024). \href{https://doi.org/10.1038/s41588-024-01769-9}{Pan-transcriptome reveals a large accessory genome contribution to gene expression variation in yeast}. \textit{Nature Genetics} · \nolinkurl{10.1038/s41588-024-01769-9}
+
+\bibitem{r37} Jackson Peter, Matteo De Chiara, Anne Friedrich, Jia-Xing Yue, David Pflieger, Anders Bergström, Anastasie Sigwalt, Benjamin Barre, Kelle Freel, Agnès Llored, Corinne Cruaud, Karine Labadie, Jean-Marc Aury, Benjamin Istace, Kevin Lebrigand, Pascal Barbry, Stefan Engelen, Arnaud Lemainque, Patrick Wincker, Gianni Liti, Joseph Schacherer (2018). \href{https://doi.org/10.1038/s41586-018-0030-5}{Genome evolution across 1,011 Saccharomyces cerevisiae isolates}. \textit{Nature} · \nolinkurl{10.1038/s41586-018-0030-5}
+
+\bibitem{r38} Gali Bai, Namrita Dhillon, Brett Meissner, Colette Felton, Harrison D. Heath, Hinrich Boeger, Angela N. Brooks (2026). \href{https://doi.org/10.64898/2026.10.08.757737}{Multi-omic long-read sequencing reveals nucleosome control of transcriptional fidelity at the isoform level}. \textit{Preprint · bioRxiv} · \nolinkurl{10.64898/2026.10.08.757737}
+
+\bibitem{r39} Nicholas T. Ingolia, Sina Ghaemmaghami, John R. S. Newman, Jonathan S. Weissman (2009). \href{https://doi.org/10.1126/science.1168978}{Genome-Wide Analysis in Vivo of Translation with Nucleotide Resolution Using Ribosome Profiling}. \textit{Science} · \nolinkurl{10.1126/science.1168978}
+
+\bibitem{r40} Hong Zhang, Yirong Wang, Xinkai Wu, Xiaolu Tang, Changcheng Wu, Jian Lu (2021). \href{https://doi.org/10.1038/s41467-021-22435-2}{Author Correction: Determinants of genome-wide distribution and evolution of uORFs in eukaryotes}. \textit{Nature Communications} · \nolinkurl{10.1038/s41467-021-22435-2}
+
+\bibitem{r41} Maria F. Rojas-Duran, Wendy V. Gilbert (2012). \href{https://doi.org/10.1261/rna.035865.112}{Alternative transcription start site selection leads to large differences in translation activity in yeast}. \textit{RNA} · \nolinkurl{10.1261/rna.035865.112}
+
+\bibitem{r42} Jingxun Chen, Amy Tresenrider, Minghao Chia, David T McSwiggen, Gianpiero Spedale, Victoria Jorgensen, Hanna Liao, Folkert Jacobus van Werven, Elçin Ünal (2017). \href{https://doi.org/10.7554/elife.27417}{Kinetochore inactivation by expression of a repressive mRNA}. \textit{eLife} · \nolinkurl{10.7554/elife.27417}
+
+\bibitem{r43} Minghao Chia, Amy Tresenrider, Jingxun Chen, Gianpiero Spedale, Victoria Jorgensen, Elçin Ünal, Folkert Jacobus van Werven (2017). \href{https://doi.org/10.7554/elife.27420}{Transcription of a 5’ extended mRNA isoform directs dynamic chromatin changes and interference of a downstream promoter}. \textit{eLife} · \nolinkurl{10.7554/elife.27420}
+
+\bibitem{r44} Ze Cheng, George Maxwell Otto, Emily Nicole Powers, Abdurrahman Keskin, Philipp Mertins, Steven Alfred Carr, Marko Jovanovic, Gloria Ann Brar (2018). \href{https://doi.org/10.1016/j.cell.2018.01.035}{Pervasive, Coordinated Protein-Level Changes Driven by Transcript Isoform Switching during Meiosis}. \textit{Cell} · \nolinkurl{10.1016/j.cell.2018.01.035}
+
+\bibitem{r45} Amy Tresenrider, Kaitlin Morse, Victoria Jorgensen, Minghao Chia, Hanna Liao, Folkert Jacobus van Werven, Elçin Ünal (2021). \href{https://doi.org/10.1016/j.molcel.2021.03.013}{Integrated genomic analysis reveals key features of long undecoded transcript isoform-based gene repression}. \textit{Molecular Cell} · \nolinkurl{10.1016/j.molcel.2021.03.013}
+
+\bibitem{r46} Orlane Rossini, Alice Cleynen, Nikolay E Shirokikh (2026). \href{https://doi.org/10.1093/femsyr/foag052}{A refined Saccharomyces cerevisiae reference transcriptome from direct RNA sequencing, with a reusable pipeline for UTR annotation updates}. \textit{FEMS Yeast Research} · \nolinkurl{10.1093/femsyr/foag052}
+
+\bibitem{r47} R. Leinonen, H. Sugawara, M. Shumway, on behalf of the International Nucleotide Sequence Database Collaboration (2010). \href{https://doi.org/10.1093/nar/gkq1019}{The Sequence Read Archive}. \textit{Nucleic Acids Research} · \nolinkurl{10.1093/nar/gkq1019}
+
+\bibitem{r48} James G. MacKinnon, Morten Ørregaard Nielsen, Matthew D. Webb (2023). \href{https://doi.org/10.1002/jae.2969}{Fast and reliable jackknife and bootstrap methods for cluster-robust inference}. \textit{Journal of Applied Econometrics} · \nolinkurl{10.1002/jae.2969}
+
+\bibitem{r49} Charles R. Harris, K. Jarrod Millman, Stéfan J. van der Walt, Ralf Gommers, Pauli Virtanen, David Cournapeau, Eric Wieser, Julian Taylor, Sebastian Berg, Nathaniel J. Smith, Robert Kern, Matti Picus, Stephan Hoyer, Marten H. van Kerkwijk, Matthew Brett, Allan Haldane, Jaime Fernández del Río, Mark Wiebe, Pearu Peterson, Pierre Gérard-Marchant, Kevin Sheppard, Tyler Reddy, Warren Weckesser, Hameer Abbasi, Christoph Gohlke, Travis E. Oliphant (2020). \href{https://doi.org/10.1038/s41586-020-2649-2}{Array programming with NumPy}. \textit{Nature} · \nolinkurl{10.1038/s41586-020-2649-2}
+
+\bibitem{r50} Wes McKinney (2010). \href{https://doi.org/10.25080/majora-92bf1922-00a}{Data Structures for Statistical Computing in Python}. \textit{Proceedings of the Python in Science Conference} · \nolinkurl{10.25080/majora-92bf1922-00a}
+
+\bibitem{r51} Pauli Virtanen, Ralf Gommers, Travis E. Oliphant, Matt Haberland, Tyler Reddy, David Cournapeau, Evgeni Burovski, Pearu Peterson, Warren Weckesser, Jonathan Bright, Stéfan J. van der Walt, Matthew Brett, Joshua Wilson, K. Jarrod Millman, Nikolay Mayorov, Andrew R. J. Nelson, Eric Jones, Robert Kern, Eric Larson, C J Carey, İlhan Polat, Yu Feng, Eric W. Moore, Jake VanderPlas, Denis Laxalde, Josef Perktold, Robert Cimrman, Ian Henriksen, E. A. Quintero, Charles R. Harris, Anne M. Archibald, Antônio H. Ribeiro, Fabian Pedregosa, Paul van Mulbregt, SciPy 1.0 Contributors (2020). \href{https://doi.org/10.1038/s41592-019-0686-2}{SciPy 1.0: fundamental algorithms for scientific computing in Python}. \textit{Nature Methods} · 10.1038/s41592-019-0686-2 · \href{https://doi.org/10.1038/s41592-020-0772-5}{Author correction} (Box 1 heading and associated text.)
+
+\bibitem{r52} John D. Hunter (2007). \href{https://doi.org/10.1109/mcse.2007.55}{Matplotlib: A 2D Graphics Environment}. \textit{Computing in Science \& Engineering} · \nolinkurl{10.1109/mcse.2007.55}
+
+\end{thebibliography}
+\end{document}
