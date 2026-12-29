@@ -28,20 +28,22 @@
 {\small \textsuperscript{1}Vaionex Corporation}\\
 {\small \textsuperscript{2}Cornell University}\\
 {\small Correspondence: \href{mailto:robin@vaionex.com}{robin@vaionex.com}}}
-\date{24 December 2026 \quad\textperiodcentered\quad Revised preprint 2}
+\date{24 December 2026}
 \begin{document}
 \maketitle
 \vspace{-1.1em}
 \begin{abstract}
-An upstream region can occur primarily on complete host messages while most messages of that host omit the region. We reconstructed 3,573 published coverage indicators for 1,191 upstream–host pairs in budding yeast and compared transcript boundaries across two sequencing studies. Of 567 pairs with both shared and apparently separate major isoforms, only 159 had a major isoform bearing the full upstream ORF and ending before the coding region. Early endpoints recurred in at least two long-read libraries for 106 of those 159 pairs and 24 of 281 comparison pairs. Across 600 non-overlapping pairs with sufficient coverage, estimates of the fraction of host messages carrying the site correlated at 0.907 by rank. Among 447 pairs with both denominators adequately covered, 61 met the 80\% sharing and 20\% inclusion criteria in at least one assay. Only 35 met them in both. Across 86 hosts, the conditional fraction reaching the farthest site among reads reaching the nearest correlated at 0.891 between assays.
+Most RNAs carrying an upstream open reading frame (ORF) may extend through the host coding sequence even when few of the host’s messages carry the ORF. How often do the two ways of counting lead to different conclusions? We reconstructed 3,573 published coverage indicators for 1,191 upstream–host pairs in budding yeast and compared transcript boundaries across two sequencing studies. Of 567 pairs with both shared and apparently separate major isoforms, only 159 had a major isoform bearing the full upstream ORF and ending before the coding region. Early endpoints recurred in at least two long-read libraries for 106 of those 159 pairs and 24 of 281 comparison pairs. Across 600 non-overlapping pairs with sufficient coverage, estimates of the fraction of host messages carrying the site correlated at 0.907 by rank. Among 447 pairs with both denominators adequately covered, 61 met the 80\% sharing and 20\% inclusion criteria in at least one assay, but only 35 did so in both. Across 86 hosts, the conditional fraction reaching the farthest site among reads reaching the nearest correlated at 0.891 between assays.
 \end{abstract}
 {\raggedright\noindent\textbf{Keywords}\quad transcript boundaries, upstream open reading frames, TIF-seq, long-read sequencing, Saccharomyces cerevisiae\par}
 
 \mkhead{Introduction}
 
-Transcript ends determine whether a start lies on the same RNA as a host coding sequence.\cite{r1} Leader sequence and position influence output.\cite{r2,r3,r6} Promoter dispersion \cite{r4} and decay of cryptic transcripts \cite{r5} can alter the mix of RNAs available to count. Comparative studies further distinguish transcription initiation \cite{r8} from the regulation of newly translated regions.\cite{r7} Low polysome association,\cite{r9} alternative initiators,\cite{r10} temperature \cite{r11} and cellular transitions \cite{r12} complicate the interpretation of a single RNA measurement. An upstream AUG can affect RNA and protein output together.\cite{r13}
+A ribosome initiating upstream of a yeast gene can influence translation of the main coding sequence only if the two sites occur on the same message. Transcript boundaries determine whether that opportunity exists,\cite{r1} whereas the sequence and position of the leader influence its consequences.\cite{r2,r3,r6} A gene with several transcription starts may produce a minority of long messages that carry the upstream site and a majority of shorter messages that omit it. In that case, counting from the site and counting from the gene give different answers even if every transcript boundary is known exactly.
 
-Studies of alternative starts \cite{r14,r15,r16,r21} and transcript structure \cite{r17,r18,r20} motivate keeping both ends. Long-read junction errors \cite{r19} motivate the gap sensitivity analysis. Noncanonical initiation,\cite{r22,r23} evolutionary differences \cite{r24,r40} and alternative protein termini \cite{r25} challenge a fixed product assignment. Overlapping signals can also require read allocation.\cite{r26}
+Both promoter dispersion \cite{r4} and decay of cryptic transcripts \cite{r5} can alter the mixture available to count. Comparative studies distinguish transcription initiation \cite{r8} from regulation of newly translated regions.\cite{r7} An upstream AUG can affect RNA and protein output together,\cite{r13} but the interpretation of any one measurement depends on polysome association,\cite{r9} alternative initiators,\cite{r10} temperature \cite{r11} and cellular state.\cite{r12}
+
+Resolving the two counts requires both ends of a molecule. Alternative starts \cite{r14,r15,r16,r21} determine whether an RNA reaches the upstream site, while its remaining structure \cite{r17,r18,r20} determines whether it contains the host coding sequence. Because a gap in a long read can obscure that distinction,\cite{r19} we examine how much the result depends on the gaps allowed. Assigning a protein product requires further evidence about noncanonical initiation,\cite{r22,r23} evolutionary divergence,\cite{r24,r40} alternative protein termini \cite{r25} and the allocation of overlapping reads.\cite{r26}
 
 Yeast decay studies \cite{r27,r28,r29} and condition-specific examples \cite{r30,r31,r32} show that selective survival can change the observed RNA mixture. Evidence from nested frames \cite{r33} and catalogues of translated products \cite{r34,r35} addresses which regions are translated. Accessory genes \cite{r36} and population structure \cite{r37} limit transfer across strains.
 
@@ -55,7 +57,7 @@ Two questions remain even when one has observed a molecule carrying the upstream
 
 \mkhead{A reconstruction of the earlier classification}
 
-In Supplementary Data S1 from Pelechano and colleagues, we counted 1,881,560 occupied endpoint pairs. There are 19,021,549 read observations. The published S2 table reduces these to 371,087 major transcript isoforms with 17,916,863 associated observations. We used those published clusters as given. A major isoform is a count-supported representative of a cluster of similar endpoint pairs. Its coordinates need not describe every individual read.
+Before comparing molecules between assays, we asked which transcript structures could have produced the original coverage classification. In Supplementary Data S1 from Pelechano and colleagues, we counted 1,881,560 occupied endpoint pairs. There are 19,021,549 read observations. The published S2 table reduces these to 371,087 major transcript isoforms with 17,916,863 associated observations. We used those published clusters as given. A major isoform is a count-supported representative of a cluster of similar endpoint pairs. Its coordinates need not describe every individual read.
 
 We used one-based inclusive intervals, coincidence of strand and complete coverage of the named interval. Applied to S2 and the coordinates in S5, this rule recovers each of the three binary coverage indicators for each of the 1,191 pairs. We retained the published S5 coordinates throughout.
 
@@ -100,7 +102,7 @@ Among the 859 pairs with at least 20 upstream-covering observations assigned to 
 
 \mkhead{A second measurement in another laboratory}
 
-Rossini et al. used direct RNA sequencing to refine yeast UTR annotations.\cite{r46} That study illustrates how boundary estimates can be checked with another technology. The validation reads analysed below come specifically from Bai et al. \cite{r38} via the Sequence Read Archive.\cite{r47} The earlier intervals and support counts come from Pelechano et al.,\cite{r1} Supplementary Data S1, S2 and S5.
+A reconstruction of the original classification cannot establish whether the inferred endpoints recur in a separate assay. Rossini et al. used direct RNA sequencing to refine yeast UTR annotations.\cite{r46} That study illustrates how boundary estimates can be checked with another technology. The validation reads analysed below come specifically from Bai et al. \cite{r38} via the Sequence Read Archive.\cite{r47} The earlier intervals and support counts come from Pelechano et al.,\cite{r1} Supplementary Data S1, S2 and S5.
 
 \href{https://doi.org/10.64898/2026.10.08.757737}{Bai and colleagues, in a long-read preprint} archived three reference-background mature RNA libraries in rich medium. We used the primary genome alignments in \href{https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1531117}{PRJNA1531117}. The earlier major isoforms combine rich glucose and galactose libraries. The later data use another strain, a different library preparation and a different instrument. The study is a test of recurrence across methods under related conditions. Neither identical abundances nor exact endpoints are implied.
 
@@ -209,13 +211,13 @@ Under the interval coverage rule, a host-spanning read reaching the farthest sit
 The rank correlation was 0.891 and the mean absolute difference was 0.107. Eleven hosts differed by more than 0.25. At minimum counts of five and twenty, correlations were 0.894 and 0.874 across 94 and 57 hosts. A predictor taking the median of ten hosts on other chromosomes nearest in log-transformed geometry had mean absolute error 0.415, similar to the unconditional median error of 0.413. We used standardized $\log(1+x)$ values of both start distances, their difference and coding length. These simple comparators leave more flexible geometry models untested.
 
 \mksub{Using all eligible sites}
-Following an earlier \href{https://doi.org/10.5281/zenodo.25255465}{analysis of transcript redistribution}, we compared distributions using squared Hellinger distance $1-\sum_i\sqrt{p_iq_i}$. Successive differences of the ordered host inclusion fractions, padded by 1 and 0, give the shares reaching zero through $k$ sites. Collapsing all positive counts into one category removes 54.0\% of the summed distance at the ten-read cutoff. This share ranged from 43.5\% to 58.0\% over the tested cutoffs. The finer partition contains more categories and can magnify sampling noise. The fraction describes disagreement in these samples, without assigning it to biological variation.
+Following an analysis of transcript redistribution,\cite{gs50} we compared distributions using squared Hellinger distance $1-\sum_i\sqrt{p_iq_i}$. Successive differences of the ordered host inclusion fractions, padded by 1 and 0, give the shares reaching zero through $k$ sites. Collapsing all positive counts into one category removes 54.0\% of the summed distance at the ten-read cutoff. This share ranged from 43.5\% to 58.0\% over the tested cutoffs. The finer partition contains more categories and can magnify sampling noise. The fraction describes disagreement in these samples, without assigning it to biological variation.
 
 
 \clearpage
 \mkhead{Consequences for evolutionary inference}
 
-A start codon in genomic sequence only creates an opportunity to regulate a particular host if both can occur in the same relevant molecular context. A footprint alone does not determine that probability. In a simple cost model let $B$ be the abundance of molecules with both features, and let $q$ denote relative output from such a molecule after allowing for start recognition and downstream re-entry. If host-only messages have unit output and both classes would otherwise behave alike, the fractional deficit relative to an unobstructed pool is
+For an evolutionary comparison, the relevant denominator is the set of host messages whose output could change. A footprint at the upstream start provides evidence of translation there, but leaves open how many host messages carry the start. This distinction also matters when comparing substitutions that could create an AUG at positions included in different fractions of yeast leaders.\cite{gs16} In a simple cost model let $B$ be the abundance of molecules with both features, and let $q$ denote relative output from such a molecule after allowing for start recognition and downstream re-entry. If host-only messages have unit output and both classes would otherwise behave alike, the fractional deficit relative to an unobstructed pool is
 
 \[\frac{(1-q)B}{H+B}.\]
 
@@ -351,5 +353,7 @@ OpenAI Codex was used extensively to develop research questions, write and run a
 
 \bibitem{r52} John D. Hunter (2007). \href{https://doi.org/10.1109/mcse.2007.55}{Matplotlib: A 2D Graphics Environment}. \textit{Computing in Science \& Engineering} · \nolinkurl{10.1109/mcse.2007.55}
 
+\bibitem{gs50} Gounder R, Schmidt S. Developmental transcript redistribution beneath a stable leading isoform in the mouse brain. Zenodo preprint (2026). \href{https://doi.org/10.5281/zenodo.25255465}{10.5281/zenodo.25255465}.
+\bibitem{gs16} Gounder R, Schmidt S. Transcript inclusion and the depletion of AUG-forming variants in yeast leaders. Zenodo preprint (2026). \href{https://doi.org/10.5281/zenodo.25585075}{10.5281/zenodo.25585075}.
 \end{thebibliography}
 \end{document}
